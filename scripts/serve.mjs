@@ -15,7 +15,7 @@ createServer(async (request, response) => {
     const nested = path.startsWith(prefix);
     const relative = (nested ? path.slice(prefix.length) : path.slice(1)) || 'index.html';
     const file = resolve(root, relative);
-    if (!file.startsWith(root + sep) || !(await stat(file)).isFile()) throw new Error('Not found');
+    if (!file.startsWith(root + sep) || file.slice(root.length+1).split(sep).some(part => part.startsWith('.') || ['node_modules','qa'].includes(part.toLowerCase())) || !(await stat(file)).isFile()) throw new Error('Not found');
     if (process.env.SANDBOX_PREVIEW === '1') response.setHeader('Content-Security-Policy', 'sandbox allow-scripts allow-popups allow-forms allow-modals');
     response.writeHead(200, { 'Content-Type': mime[extname(file)] ?? 'application/octet-stream', 'Cache-Control': 'no-cache' });
     createReadStream(file).pipe(response);

@@ -1,29 +1,25 @@
 {
   "artifact": "OUR-SLAM anonymous supplementary project page",
   "sourceAndDataAudit": {
-    "passed": true,
-    "filesAudited": 91,
-    "compressedBundlesInspected": 26,
-    "dataFilesPreserved": 41,
+    "filesAudited": 92,
+    "staticFiles": 59,
     "identifyingStringFindings": 0,
-    "brokenDataReferences": 0,
-    "pdfIncluded": false,
-    "repositoryHistoryIncluded": false,
     "maximumFileBytes": 6995446,
-    "publicDependencySymbolsRetained": true
-  },
-  "installation": {
-    "command": "npm ci",
-    "passed": true
+    "pdfIncluded": false,
+    "replayFiles": 55,
+    "compressedBundlesInspected": 26
   },
   "build": {
-    "command": "npm run build",
-    "passed": true
+    "passed": true,
+    "originalReplayFilesPreserved": 55
   },
   "browserVerification": {
-    "command": "npm run check",
     "passed": true,
-    "sequencesChecked": 13,
+    "sequenceCardsPerMode": 13,
+    "chartValuesChecked": 104,
+    "replaysChecked": 13,
+    "ablationSettings": 2,
+    "rangeSelectionCardsPerSetting": 6,
     "checks": [
       "anonymous branding and no lab links",
       "active-section navigation",
@@ -60,34 +56,14 @@
       "results replay",
       "mobile layout and controls",
       "load error and recovery",
-      "no unexpected browser errors"
-    ]
+      "no unexpected browser errors",
+      "104 chart values across both camera modes",
+      "color, order and values of six cards under each ablation setting"
+    ],
+    "errors": []
   },
   "sandboxVerification": {
     "passed": true,
-    "sequencesChecked": 13,
-    "policy": "sandbox allow-scripts allow-popups allow-forms allow-modals",
-    "corsHeadersRequired": false,
-    "originalReplayEntriesPreserved": 39,
-    "checks": [
-      "stylesheet applied",
-      "classic scripts and local replay transport",
-      "all 13 sequences",
-      "desktop and mobile controls",
-      "playback and seeking",
-      "bundle loading failure and retry",
-      "no unexpected browser errors"
-    ]
-  },
-  "localPreviewVerification": {
-    "passed": true,
-    "sequencesChecked": 13,
-    "diagram": "Directional projection and capped factor weight",
-    "rangeOrigin": "camera",
-    "rejectedCandidatesVisible": true,
-    "rangeLineWidth": 1.2,
-    "rangeOpacity": 0.55,
-    "gridColor": "#888888",
-    "desktopAndMobileChecked": true
+    "policy": "sandbox allow-scripts allow-popups allow-forms allow-modals"
   }
 }

@@ -45,7 +45,7 @@ The original JSON and gzip files are retained for downloading and inspection.
 - `source/index.html`: editable page text, layout, and method SVGs.
 - `source/src/`: TypeScript rendering, interactions, replay transport, plots, and CSS.
 - `data/`: manifests, compressed experiment bundles, and generated replay scripts.
-- `paper-metrics.json`: manuscript Table III values.
+- `paper-metrics.json`: manuscript values for the sequence and ablation cards.
 - `scripts/`: build, local preview, and browser verification.
 - `package.json`, `package-lock.json`, `tsconfig.json`: reproducible build setup.
 - `THIRD_PARTY_NOTICES.md`: notices for dependencies included in the viewer.
@@ -82,7 +82,10 @@ that service separately; preparing this folder does not publish it.
 Result cards compare VIO, VIO (Loop), Ours (causal), and Ours (opt) for stereo
 and monocular Table III values. Replay geometry contains only stereo VIO,
 causal, and optimized trajectories. Loop and monocular results are numerical
-comparisons. Recorded-run metrics can differ from manuscript table values.
+comparisons. The archived stereo runs retain their original results in
+`data/`. The build reads that directory without rewriting the logs or their
+catalog. The sequence and ablation cards use the revised manuscript values
+in `paper-metrics.json`. Replay metrics can differ from the chart values.
 
 The viewer starts with Camera0 as the range origin and both accepted and rejected
 ranges visible. Both use the same line width and opacity. The grid is gray.

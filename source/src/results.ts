@@ -1,4 +1,6 @@
-import { readReplayData } from './replayData';
+import paper from '../../paper-metrics.json';
+
+type Camera = 'stereo' | 'monocular';
 
 interface Values { vio: number; loop: number; causal: number; optimized: number }
 interface Result {
@@ -14,7 +16,26 @@ const methods: Array<[keyof Values, string, string]> = [
   ['causal', 'Ours (causal)', '#9380ba'], ['optimized', 'Ours (opt)', '#348ea8'],
 ];
 export async function initializeResults(replay: (name: string) => void) {
-  const results = await readReplayData<Result[]>('results.json');
+  // The stereo recordings retain their original results. Plot the current manuscript separately.
+  const results: Result[] = paper.sequences.map((sequence, index) => {
+    const values = (mode: Camera) => {
+      const { vio, loop, causal, optimized } = paper[mode];
+      return { vio: vio[index], loop: loop[index], causal: causal[index], optimized: optimized[index] };
+    };
+    const inhouse = sequence.startsWith('htp_');
+    return { sequence: inhouse ? 'inhouse_' + sequence : sequence,
+      label: sequence, dataset: inhouse ? 'inhouse' : 'ntu',
+      stereo: values('stereo'), monocular: values('monocular') };
+  });
+  document.querySelectorAll<HTMLButtonElement>('[data-setting]').forEach(toggle => toggle.onclick = () => {
+    for (const button of document.querySelectorAll<HTMLButtonElement>('[data-setting]')) {
+      button.classList.toggle('active', button === toggle);
+      button.setAttribute('aria-pressed', String(button === toggle));
+    }
+    for (const panel of document.querySelectorAll<HTMLElement>('[data-setting-panel]')) {
+      panel.hidden = panel.dataset.settingPanel !== toggle.dataset.setting;
+    }
+  });
   let camera: 'stereo' | 'monocular' = 'stereo';
   const cards = element('all-sequence-results');
   function render() {
@@ -43,4 +64,3 @@ export async function initializeResults(replay: (name: string) => void) {
   });
   render();
 }
-

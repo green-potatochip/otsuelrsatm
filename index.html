@@ -7,7 +7,7 @@
   <meta name="description" content="OUR-SLAM: Open UWB Ranging-Aided SLAM with Information-Aware Range Selection and Robust Anchor Initialization. Explore real visual-inertial and UWB experiment logs in an interactive 3D viewer." />
   <title>OUR-SLAM | Open UWB Ranging-Aided SLAM</title>
   <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
-  <link rel="stylesheet" href="./assets/style-61b2e36cf435.css">
+  <link rel="stylesheet" href="./assets/style-409f7e057913.css">
 </head>
 <body>
   <a class="skip-link" href="#abstract">Skip to project content</a>
@@ -25,7 +25,7 @@
       <div class="hero-actions"><a class="button primary" href="#explore"><span aria-hidden="true">▷</span> Explore in 3D</a></div>
     </header>
 
-    <section class="section abstract-section" id="abstract"><span class="eyebrow">ABSTRACT</span><h2>Open UWB ranging, without surveying the anchors.</h2><p>Surveying UWB anchors adds deployment effort when ranging infrastructure is installed. OUR-SLAM is a VIO-driven framework for jointly estimating robot poses, initially unknown anchor positions, and biases. Its initializer combines density-normalized geometric readiness with bias-constrained robust estimation and trajectory uncertainty to suppress large position–bias errors. After registration, asynchronous ranges are evaluated at acquisition time, while information-based admission with capped directional reweighting suppresses redundant factors. Experiments on corrupted Monte Carlo simulations, NTU VIRAL, and an in-house dataset demonstrate robust initialization and improved localization over VIO.</p></section>
+    <section class="section abstract-section" id="abstract"><span class="eyebrow">ABSTRACT</span><h2>Open UWB ranging, without surveying the anchors.</h2><p>Surveying UWB anchors adds deployment effort when ranging infrastructure is installed. We present OUR-SLAM, a VIO-driven framework for jointly estimating robot poses, initially unknown anchor positions, and range biases. For each anchor, the initializer treats repeated ranges from nearby positions as observations from a single viewpoint. Once viewpoints are sufficiently diverse, it applies bias-constrained robust estimation with trajectory uncertainty to suppress large position–bias errors. After registration, asynchronous ranges are evaluated at acquisition time, while information-based admission with capped directional reweighting limits redundant factors. Experiments on corrupted Monte-Carlo simulations, NTU VIRAL, and our in-house dataset demonstrate robust initialization and improved localization over VIO. On NTU VIRAL, final estimates achieve the lowest mean localization error among the compared methods. The proposed admission retains 34.2% of candidate factors and reduces mean graph-update time from 16.23 to 5.60 ms while maintaining accuracy comparable to dense insertion.</p></section>
 
     <section class="overview section" id="overview">
       <div class="section-heading"><span class="eyebrow">THE IDEA</span><h2>Let the robot discover its anchors.</h2><p>UWB ranges constrain visual-inertial drift, even when anchor positions have never been surveyed. OUR-SLAM estimates the trajectory, anchor positions, and range biases together.</p></div>
@@ -61,14 +61,14 @@
               <g fill="#cfaa2b"><circle cx="78" cy="40" r="5"/><circle cx="224" cy="40" r="5"/></g>
               <g fill="#9080b4"><circle cx="25" cy="134" r="5"/><circle cx="43" cy="137" r="5"/><circle cx="62" cy="140" r="5"/><circle cx="166" cy="135" r="5"/><circle cx="214" cy="145" r="5"/><circle cx="276" cy="112" r="5"/></g>
               <text x="15" y="177">Narrow directions</text><text x="164" y="177">Diverse directions</text><path d="M145 20V152" stroke="#e4dfec"/>
-            </svg><figcaption>Wait for enough samples, full 3D rank, and a density-normalized PDOP below the readiness threshold.</figcaption>
+            </svg><figcaption>Wait for enough samples, full 3D rank and a density-weighted PDOP at or below the threshold.</figcaption>
           </figure>
           <figure class="method-figure"><div class="figure-step">3 <b>Fit position and bias robustly</b></div>
             <svg viewBox="0 0 300 190" role="img" aria-label="An algebraic RANSAC seed is refined with constrained variable projection and robust weighting">
               <rect x="25" y="22" width="250" height="35" rx="6" fill="#efebf7"/><text x="150" y="44" text-anchor="middle">Algebraic RANSAC seed</text><path d="M150 60V77" stroke="#9380b5"/><path d="m146 72 4 6 4-6" fill="none" stroke="#9380b5"/>
               <rect x="25" y="82" width="250" height="49" rx="6" fill="#f5efd9"/><text x="150" y="102" text-anchor="middle">Constrained VarPro + GNC</text><text x="150" y="120" text-anchor="middle" class="svg-small">Optimize a · eliminate b analytically</text>
               <path d="M150 134V147" stroke="#9380b5"/><g fill="#517c68"><circle cx="94" cy="163" r="6"/><circle cx="206" cy="163" r="6"/></g><text x="108" y="167">a</text><text x="219" y="167">b</text>
-            </svg><figcaption>Bound the initialization bias and project tag-position covariance along each range direction. Robust fitting suppresses outliers.</figcaption>
+            </svg><figcaption>GNC-Adaptive bounds the initial bias from below at −1 m and projects tag-position uncertainty along each range direction.</figcaption>
           </figure>
         </div>
         <p class="figure-note">Geometry is a 2D illustration of the 3D initializer. The bias bound applies during initialization; registered anchors and biases remain free to refine in the backend.</p>
@@ -181,28 +181,132 @@
       <p class="results-note">Source: Submitted manuscript · Table III, page 7. ATE RMSE in metres; bold marks the lowest error for each sequence. VIO (Loop) includes loop closure. Causal estimates are first-emitted states; optimized estimates are final graph results.</p>
       <p class="results-note">3D replay uses the bundled stereo logs. Monocular and VIO (Loop) comparisons are manuscript metrics; their trajectories are not included in the replay bundle. The paper table and independently evaluated replay metrics may differ.</p>
 
-      <section class="admission-dashboard" aria-labelledby="admission-results-title">
+      <section class="admission-dashboard" id="selection" aria-labelledby="admission-results-title">
         <div class="admission-dashboard-heading"><span class="eyebrow">RANGE SELECTION ABLATION</span><h3 id="admission-results-title">Retention, accuracy, and update time.</h3><p>Compare how much range data enters the graph, the resulting trajectory error, and the cost of each update.</p></div>
-        <div class="admission-cards"><article class="admission-card dense" data-admission="dense">
-<div class="admission-card-heading"><h4>All ranges</h4><span>Reference</span></div>
-<div class="retention-ring" role="img" aria-label="100.0 percent range retention" style="--retention:100%;"><div><strong>100.0<small>%</small></strong><span>ranges retained</span></div></div>
-<p class="retention-std">± 0.0 percentage points</p>
-<div class="ablation-ate"><span class="ablation-label">ATE RMSE (m)</span><div class="ablation-metric"><span>Optimized</span><b>0.105 <small>± 0.027</small></b></div><div class="ablation-track ate-track" aria-hidden="true"><i style="width:52.49999999999999%"></i></div><div class="ablation-metric"><span>Causal</span><b>0.180 <small>± 0.038</small></b></div><div class="ablation-track ate-track" aria-hidden="true"><i style="width:89.99999999999999%"></i></div></div>
-<div class="ablation-runtime"><span class="ablation-label">Graph-update time</span><strong>1.800 <small>± 0.575 ms</small></strong><div class="ablation-track runtime-track" aria-hidden="true"><i style="width:100%"></i></div><span class="runtime-comparison">100% of baseline update time</span></div>
-</article><article class="admission-card time" data-admission="time">
-<div class="admission-card-heading"><h4>Time-only</h4><span>Fixed temporal thinning</span></div>
-<div class="retention-ring" role="img" aria-label="40.1 percent range retention" style="--retention:40.1%;"><div><strong>40.1<small>%</small></strong><span>ranges retained</span></div></div>
-<p class="retention-std">± 1.8 percentage points</p>
-<div class="ablation-ate"><span class="ablation-label">ATE RMSE (m)</span><div class="ablation-metric"><span>Optimized</span><b>0.110 <small>± 0.020</small></b></div><div class="ablation-track ate-track" aria-hidden="true"><i style="width:54.99999999999999%"></i></div><div class="ablation-metric"><span>Causal</span><b>0.184 <small>± 0.029</small></b></div><div class="ablation-track ate-track" aria-hidden="true"><i style="width:92%"></i></div></div>
-<div class="ablation-runtime"><span class="ablation-label">Graph-update time</span><strong>1.057 <small>± 0.228 ms</small></strong><div class="ablation-track runtime-track" aria-hidden="true"><i style="width:58.72222222222222%"></i></div><span class="runtime-comparison">58.7% of baseline time · <b>41.3% lower</b></span></div>
-</article><article class="admission-card information" data-admission="information">
-<div class="admission-card-heading"><h4>Log-det</h4><span>Information-aware</span></div>
-<div class="retention-ring" role="img" aria-label="35.5 percent range retention" style="--retention:35.5%;"><div><strong>35.5<small>%</small></strong><span>ranges retained</span></div></div>
-<p class="retention-std">± 2.3 percentage points</p>
-<div class="ablation-ate"><span class="ablation-label">ATE RMSE (m)</span><div class="ablation-metric"><span>Optimized</span><b>0.103 <small>± 0.014</small></b></div><div class="ablation-track ate-track" aria-hidden="true"><i style="width:51.49999999999999%"></i></div><div class="ablation-metric"><span>Causal</span><b>0.179 <small>± 0.026</small></b></div><div class="ablation-track ate-track" aria-hidden="true"><i style="width:89.49999999999999%"></i></div></div>
-<div class="ablation-runtime"><span class="ablation-label">Graph-update time</span><strong>0.784 <small>± 0.132 ms</small></strong><div class="ablation-track runtime-track" aria-hidden="true"><i style="width:43.55555555555556%"></i></div><span class="runtime-comparison">43.6% of baseline time · <b>56.4% lower</b></span></div>
-</article></div>
-        <p class="results-note">NTU VIRAL stereo · nine sequences · mean ± standard deviation, from Table V. Ring sectors show the fraction of ranges retained. ATE bars share a 0–0.200 m scale; runtime bars share a 0–1.800 ms scale. Time percentages are relative to dense insertion.</p>
+        <div class="dataset-controls" role="group" aria-label="Log-det configuration"><button data-setting="default" class="active" aria-pressed="true">Default (2, 2)</button><button data-setting="sparse" aria-pressed="false">Sparse (5, 5)</button></div>
+        <div class="admission-cards" data-setting-panel="default"><article class="admission-card dense" data-admission="dense">
+      <div class="admission-card-heading"><h4>All ranges</h4><span>Reference</span></div>
+      <div class="retention-ring" role="img" aria-label="100.0 percent range retention" style="--retention:100%">
+        <div><strong>100.0<small>%</small></strong><span>ranges retained</span></div>
+      </div>
+      <p class="retention-std">± 0.0 percentage points</p>
+      <div class="ablation-ate"><span class="ablation-label">ATE RMSE (m)</span><div class="ablation-metric"><span>Optimized</span><b>0.102 <small>± 0.015</small></b></div><div class="ablation-track ate-track" aria-hidden="true"><i style="width:20.40%"></i></div><div class="ablation-metric"><span>Causal</span><b>0.185 <small>± 0.039</small></b></div><div class="ablation-track ate-track" aria-hidden="true"><i style="width:37.00%"></i></div></div>
+      <div class="ablation-runtime"><span class="ablation-label">Graph-update time</span>
+        <strong>16.233 <small>± 6.378 ms</small></strong><div class="ablation-track runtime-track" aria-hidden="true"><i style="width:100.00%"></i></div>
+        <span class="runtime-comparison">100% of baseline update time</span>
+      </div></article><article class="admission-card information" data-admission="information">
+      <div class="admission-card-heading"><h4>Log-det</h4><span>Information-aware</span></div>
+      <div class="retention-ring" role="img" aria-label="34.2 percent range retention" style="--retention:34.2%">
+        <div><strong>34.2<small>%</small></strong><span>ranges retained</span></div>
+      </div>
+      <p class="retention-std">± 2.3 percentage points</p>
+      <div class="ablation-ate"><span class="ablation-label">ATE RMSE (m)</span><div class="ablation-metric"><span>Optimized</span><b>0.103 <small>± 0.015</small></b></div><div class="ablation-track ate-track" aria-hidden="true"><i style="width:20.60%"></i></div><div class="ablation-metric"><span>Causal</span><b>0.184 <small>± 0.032</small></b></div><div class="ablation-track ate-track" aria-hidden="true"><i style="width:36.80%"></i></div></div>
+      <div class="ablation-runtime"><span class="ablation-label">Graph-update time</span>
+        <strong>5.599 <small>± 1.907 ms</small></strong><div class="ablation-track runtime-track" aria-hidden="true"><i style="width:34.49%"></i></div>
+        <span class="runtime-comparison">34.5% of baseline time · <b>65.5% lower</b></span>
+      </div></article><article class="admission-card time" data-admission="time">
+      <div class="admission-card-heading"><h4>Time-only</h4><span>Matched retention</span></div>
+      <div class="retention-ring" role="img" aria-label="34.2 percent range retention" style="--retention:34.2%">
+        <div><strong>34.2<small>%</small></strong><span>ranges retained</span></div>
+      </div>
+      <p class="retention-std">± 2.3 percentage points</p>
+      <div class="ablation-ate"><span class="ablation-label">ATE RMSE (m)</span><div class="ablation-metric"><span>Optimized</span><b>0.108 <small>± 0.022</small></b></div><div class="ablation-track ate-track" aria-hidden="true"><i style="width:21.60%"></i></div><div class="ablation-metric"><span>Causal</span><b>0.215 <small>± 0.109</small></b></div><div class="ablation-track ate-track" aria-hidden="true"><i style="width:43.00%"></i></div></div>
+      <div class="ablation-runtime"><span class="ablation-label">Graph-update time</span>
+        <strong>9.651 <small>± 4.819 ms</small></strong><div class="ablation-track runtime-track" aria-hidden="true"><i style="width:59.45%"></i></div>
+        <span class="runtime-comparison">59.5% of baseline time · <b>40.5% lower</b></span>
+      </div></article><article class="admission-card no-decay" data-admission="no-decay">
+      <div class="admission-card-heading"><h4>w/o decay</h4><span>No forgetting</span></div>
+      <div class="retention-ring" role="img" aria-label="3.1 percent range retention" style="--retention:3.1%">
+        <div><strong>3.1<small>%</small></strong><span>ranges retained</span></div>
+      </div>
+      <p class="retention-std">± 0.9 percentage points</p>
+      <div class="ablation-ate"><span class="ablation-label">ATE RMSE (m)</span><div class="ablation-metric"><span>Optimized</span><b>0.447 <small>± 0.208</small></b></div><div class="ablation-track ate-track" aria-hidden="true"><i style="width:89.40%"></i></div><div class="ablation-metric"><span>Causal</span><b>0.497 <small>± 0.219</small></b></div><div class="ablation-track ate-track" aria-hidden="true"><i style="width:99.40%"></i></div></div>
+      <div class="ablation-runtime"><span class="ablation-label">Graph-update time</span>
+        <strong>0.713 <small>± 0.164 ms</small></strong><div class="ablation-track runtime-track" aria-hidden="true"><i style="width:4.39%"></i></div>
+        <span class="runtime-comparison">4.4% of baseline time · <b>95.6% lower</b></span>
+      </div></article><article class="admission-card no-reweighting" data-admission="no-reweighting">
+      <div class="admission-card-heading"><h4>w/o reweighting</h4><span>Unit weights</span></div>
+      <div class="retention-ring" role="img" aria-label="49.0 percent range retention" style="--retention:49%">
+        <div><strong>49.0<small>%</small></strong><span>ranges retained</span></div>
+      </div>
+      <p class="retention-std">± 2.2 percentage points</p>
+      <div class="ablation-ate"><span class="ablation-label">ATE RMSE (m)</span><div class="ablation-metric"><span>Optimized</span><b>0.099 <small>± 0.011</small></b></div><div class="ablation-track ate-track" aria-hidden="true"><i style="width:19.80%"></i></div><div class="ablation-metric"><span>Causal</span><b>0.167 <small>± 0.029</small></b></div><div class="ablation-track ate-track" aria-hidden="true"><i style="width:33.40%"></i></div></div>
+      <div class="ablation-runtime"><span class="ablation-label">Graph-update time</span>
+        <strong>6.593 <small>± 1.940 ms</small></strong><div class="ablation-track runtime-track" aria-hidden="true"><i style="width:40.61%"></i></div>
+        <span class="runtime-comparison">40.6% of baseline time · <b>59.4% lower</b></span>
+      </div></article><article class="admission-card fixed" data-admission="fixed">
+      <div class="admission-card-heading"><h4>Fixed-set</h4><span>Same ranges</span></div>
+      <div class="retention-ring" role="img" aria-label="34.2 percent range retention" style="--retention:34.2%">
+        <div><strong>34.2<small>%</small></strong><span>ranges retained</span></div>
+      </div>
+      <p class="retention-std">± 2.3 percentage points</p>
+      <div class="ablation-ate"><span class="ablation-label">ATE RMSE (m)</span><div class="ablation-metric"><span>Optimized</span><b>0.105 <small>± 0.014</small></b></div><div class="ablation-track ate-track" aria-hidden="true"><i style="width:21.00%"></i></div><div class="ablation-metric"><span>Causal</span><b>0.177 <small>± 0.025</small></b></div><div class="ablation-track ate-track" aria-hidden="true"><i style="width:35.40%"></i></div></div>
+      <div class="ablation-runtime"><span class="ablation-label">Graph-update time</span>
+        <strong>5.753 <small>± 1.896 ms</small></strong><div class="ablation-track runtime-track" aria-hidden="true"><i style="width:35.44%"></i></div>
+        <span class="runtime-comparison">35.4% of baseline time · <b>64.6% lower</b></span>
+      </div></article></div>
+        <div class="admission-cards" data-setting-panel="sparse" hidden><article class="admission-card dense" data-admission="dense">
+      <div class="admission-card-heading"><h4>All ranges</h4><span>Reference</span></div>
+      <div class="retention-ring" role="img" aria-label="100.0 percent range retention" style="--retention:100%">
+        <div><strong>100.0<small>%</small></strong><span>ranges retained</span></div>
+      </div>
+      <p class="retention-std">± 0.0 percentage points</p>
+      <div class="ablation-ate"><span class="ablation-label">ATE RMSE (m)</span><div class="ablation-metric"><span>Optimized</span><b>0.102 <small>± 0.015</small></b></div><div class="ablation-track ate-track" aria-hidden="true"><i style="width:20.40%"></i></div><div class="ablation-metric"><span>Causal</span><b>0.185 <small>± 0.039</small></b></div><div class="ablation-track ate-track" aria-hidden="true"><i style="width:37.00%"></i></div></div>
+      <div class="ablation-runtime"><span class="ablation-label">Graph-update time</span>
+        <strong>16.233 <small>± 6.378 ms</small></strong><div class="ablation-track runtime-track" aria-hidden="true"><i style="width:100.00%"></i></div>
+        <span class="runtime-comparison">100% of baseline update time</span>
+      </div></article><article class="admission-card information" data-admission="information">
+      <div class="admission-card-heading"><h4>Log-det</h4><span>Information-aware</span></div>
+      <div class="retention-ring" role="img" aria-label="10.0 percent range retention" style="--retention:10%">
+        <div><strong>10.0<small>%</small></strong><span>ranges retained</span></div>
+      </div>
+      <p class="retention-std">± 0.6 percentage points</p>
+      <div class="ablation-ate"><span class="ablation-label">ATE RMSE (m)</span><div class="ablation-metric"><span>Optimized</span><b>0.110 <small>± 0.013</small></b></div><div class="ablation-track ate-track" aria-hidden="true"><i style="width:22.00%"></i></div><div class="ablation-metric"><span>Causal</span><b>0.181 <small>± 0.021</small></b></div><div class="ablation-track ate-track" aria-hidden="true"><i style="width:36.20%"></i></div></div>
+      <div class="ablation-runtime"><span class="ablation-label">Graph-update time</span>
+        <strong>1.491 <small>± 0.484 ms</small></strong><div class="ablation-track runtime-track" aria-hidden="true"><i style="width:9.18%"></i></div>
+        <span class="runtime-comparison">9.2% of baseline time · <b>90.8% lower</b></span>
+      </div></article><article class="admission-card time" data-admission="time">
+      <div class="admission-card-heading"><h4>Time-only</h4><span>Matched retention</span></div>
+      <div class="retention-ring" role="img" aria-label="10.0 percent range retention" style="--retention:10%">
+        <div><strong>10.0<small>%</small></strong><span>ranges retained</span></div>
+      </div>
+      <p class="retention-std">± 0.6 percentage points</p>
+      <div class="ablation-ate"><span class="ablation-label">ATE RMSE (m)</span><div class="ablation-metric"><span>Optimized</span><b>0.109 <small>± 0.019</small></b></div><div class="ablation-track ate-track" aria-hidden="true"><i style="width:21.80%"></i></div><div class="ablation-metric"><span>Causal</span><b>0.207 <small>± 0.089</small></b></div><div class="ablation-track ate-track" aria-hidden="true"><i style="width:41.40%"></i></div></div>
+      <div class="ablation-runtime"><span class="ablation-label">Graph-update time</span>
+        <strong>1.826 <small>± 0.799 ms</small></strong><div class="ablation-track runtime-track" aria-hidden="true"><i style="width:11.25%"></i></div>
+        <span class="runtime-comparison">11.2% of baseline time · <b>88.8% lower</b></span>
+      </div></article><article class="admission-card no-decay" data-admission="no-decay">
+      <div class="admission-card-heading"><h4>w/o decay</h4><span>No forgetting</span></div>
+      <div class="retention-ring" role="img" aria-label="2.2 percent range retention" style="--retention:2.2%">
+        <div><strong>2.2<small>%</small></strong><span>ranges retained</span></div>
+      </div>
+      <p class="retention-std">± 0.7 percentage points</p>
+      <div class="ablation-ate"><span class="ablation-label">ATE RMSE (m)</span><div class="ablation-metric"><span>Optimized</span><b>0.432 <small>± 0.211</small></b></div><div class="ablation-track ate-track" aria-hidden="true"><i style="width:86.40%"></i></div><div class="ablation-metric"><span>Causal</span><b>0.492 <small>± 0.217</small></b></div><div class="ablation-track ate-track" aria-hidden="true"><i style="width:98.40%"></i></div></div>
+      <div class="ablation-runtime"><span class="ablation-label">Graph-update time</span>
+        <strong>0.308 <small>± 0.081 ms</small></strong><div class="ablation-track runtime-track" aria-hidden="true"><i style="width:1.90%"></i></div>
+        <span class="runtime-comparison">1.9% of baseline time · <b>98.1% lower</b></span>
+      </div></article><article class="admission-card no-reweighting" data-admission="no-reweighting">
+      <div class="admission-card-heading"><h4>w/o reweighting</h4><span>Unit weights</span></div>
+      <div class="retention-ring" role="img" aria-label="24.3 percent range retention" style="--retention:24.3%">
+        <div><strong>24.3<small>%</small></strong><span>ranges retained</span></div>
+      </div>
+      <p class="retention-std">± 0.6 percentage points</p>
+      <div class="ablation-ate"><span class="ablation-label">ATE RMSE (m)</span><div class="ablation-metric"><span>Optimized</span><b>0.116 <small>± 0.013</small></b></div><div class="ablation-track ate-track" aria-hidden="true"><i style="width:23.20%"></i></div><div class="ablation-metric"><span>Causal</span><b>0.188 <small>± 0.028</small></b></div><div class="ablation-track ate-track" aria-hidden="true"><i style="width:37.60%"></i></div></div>
+      <div class="ablation-runtime"><span class="ablation-label">Graph-update time</span>
+        <strong>2.998 <small>± 1.035 ms</small></strong><div class="ablation-track runtime-track" aria-hidden="true"><i style="width:18.47%"></i></div>
+        <span class="runtime-comparison">18.5% of baseline time · <b>81.5% lower</b></span>
+      </div></article><article class="admission-card fixed" data-admission="fixed">
+      <div class="admission-card-heading"><h4>Fixed-set</h4><span>Same ranges</span></div>
+      <div class="retention-ring" role="img" aria-label="10.0 percent range retention" style="--retention:10%">
+        <div><strong>10.0<small>%</small></strong><span>ranges retained</span></div>
+      </div>
+      <p class="retention-std">± 0.6 percentage points</p>
+      <div class="ablation-ate"><span class="ablation-label">ATE RMSE (m)</span><div class="ablation-metric"><span>Optimized</span><b>0.143 <small>± 0.034</small></b></div><div class="ablation-track ate-track" aria-hidden="true"><i style="width:28.60%"></i></div><div class="ablation-metric"><span>Causal</span><b>0.223 <small>± 0.054</small></b></div><div class="ablation-track ate-track" aria-hidden="true"><i style="width:44.60%"></i></div></div>
+      <div class="ablation-runtime"><span class="ablation-label">Graph-update time</span>
+        <strong>1.081 <small>± 0.239 ms</small></strong><div class="ablation-track runtime-track" aria-hidden="true"><i style="width:6.66%"></i></div>
+        <span class="runtime-comparison">6.7% of baseline time · <b>93.3% lower</b></span>
+      </div></article></div>
+        <p class="results-note">NTU VIRAL stereo · nine sequences · mean ± standard deviation, from Table IV. Settings show the half-life in seconds and the maximum weight. Time-only matches Log-det retention per sequence. Fixed-set uses unit weights on the same admitted ranges. ATE bars span 0–0.500 m. Update times are relative to dense insertion (16.233 ms).</p>
       </section>
     </section>
     <section class="explore-section" id="explore">
@@ -234,6 +338,6 @@
 
   </main>
   <footer class="footer"><a href="#top">OUR-SLAM</a><p>Anonymous · Interactive research project page</p><a class="back-to-top" href="#top">Back to top ↑</a></footer>
-  <script defer src="./assets/app-7a11c9d71422.js"></script>
+  <script defer src="./assets/app-cf2ecdb65ac7.js"></script>
 </body>
 </html>
